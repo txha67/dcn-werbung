@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCN | The Monolith</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --device-gray: #1d1d1f;
+            --screen-black: #000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2000px; /* Deep 3D space */
+        }
+
+        /* --- 1. TYPOGRAPHY SCENES --- */
+        .text-layer {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+            mix-blend-mode: exclusion;
+        }
+
+        .hero-word {
+            font-size: 12vw;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 0.9;
+            opacity: 0;
+            transform: translateY(50px);
+            display: block;
+            background: linear-gradient(180deg, #fff 0%, #666 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- 2. THE DEVICE (CSS MACBOOK) --- */
+        .device-rig {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            transform-style: preserve-3d;
+            transform: rotateX(20deg) rotateY(0deg) scale(0.8);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        /* The Lid (Screen) */
+        .macbook-lid {
+            position: absolute;
+            top: 0; left: 12%;
+            width: 76%; height: 85%;
+            background: var(--device-gray);
+            border-radius: 20px 20px 0 0;
+            transform-origin: bottom center;
+            transform-style: preserve-3d;
+            transform: rotateX(-90deg); /* Start closed */
+            box-shadow: inset 0 0 0 2px #333;
+        }
+
+        /* The Bezel & Screen */
+        .screen-bezel {
+            position: absolute;
+            inset: 12px;
+            background: var(--screen-black);
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,255,255,0.05);
+        }
+
+        /* The Live Website */
+        iframe {
+            width: 200%; /* Render at 2x resolution */
+            height: 200%;
+            border: none;
+            background: white;
+            transform: scale(0.5); /* Scale down for crispness */
+            transform-origin: top left;
+            pointer-events: none; /* User can't click during animation */
+        }
+
+        /* Reflection on Screen */
+        .glare {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 40%);
+            pointer-events: none; z-index: 5;
+        }
+
+        /* The Base (Keyboard area) */
+        .macbook-base {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 15px; /* Thin profile */
+            background: #2b2b2b;
+            border-radius: 2px 2px 20px 20px;
+            transform: rotateX(90deg) translateZ(-7px); /* Position under lid */
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+        }
+        
+        /* The Notch/Hollow under screen */
+        .base-notch {
+            position: absolute; top: -2px; left: 38%; width: 24%; height: 4px;
+            background: #1a1a1a;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* --- 3. PARTICLES (Dust Motes) --- */
+        .particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1; opacity: 0.3;
+        }
+        .particle {
+            position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%;
+        }
+
+        /* --- 4. END CARD --- */
+        .end-card {
+            position: fixed; inset: 0; background: black; z-index: 50;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none;
+        }
+        .logo { font-size: 4rem; font-weight: 900; letter-spacing: -2px; margin-bottom: 20px; }
+        .cta-btn {
+            padding: 18px 40px; background: white; color: black; text-decoration: none;
+            font-weight: 600; border-radius: 100px; font-size: 1.1rem;
+            transition: transform 0.2s;
+        }
+        .cta-btn:hover { transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="text-layer">
+        <span class="hero-word" id="word1">VISION.</span>
+    </div>
+    <div class="text-layer">
+        <span class="hero-word" id="word2">PRECISION.</span>
+    </div>
+    <div class="text-layer">
+        <span class="hero-word" id="word3">DCN.</span>
+    </div>
+
+    <div class="device-rig">
+        <div class="macbook-lid">
+            <div class="screen-bezel">
+                <div class="glare"></div>
+                <iframe src="https://dcn-digital-agency.vercel.app/" id="site-frame"></iframe>
+            </div>
+        </div>
+        <div class="macbook-base">
+            <div class="base-notch"></div>
+        </div>
+    </div>
+
+    <div class="end-card">
+        <div class="logo">DCN AGENCY.</div>
+        <a href="https://dcn-digital-agency.vercel.app/" class="cta-btn">Webseite besuchen</a>
+        <div style="margin-top: 20px; color: #444; font-size: 12px; cursor: pointer;" onclick="location.reload()">REPLAY</div>
+    </div>
+
+    <script>
+        // --- 1. PARTICLE SYSTEM (Subtle Dust) ---
+        const pContainer = document.getElementById('particles');
+        for(let i=0; i<50; i++) {
+            let p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.opacity = Math.random();
+            pContainer.appendChild(p);
+            
+            // Random float animation
+            gsap.to(p, {
+                y: -100 - Math.random() * 200,
+                x: (Math.random() - 0.5) * 50,
+                duration: 5 + Math.random() * 10,
+                repeat: -1,
+                ease: "linear"
+            });
+        }
+
+        // --- 2. MASTER TIMELINE ---
+        const tl = gsap.timeline({ delay: 0.5 });
+
+        // A. TEXT SEQUENCE (Stark, aggressive cuts)
+        // Word 1
+        tl.to('#word1', { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" })
+          .to('#word1', { opacity: 0, scale: 1.1, filter: "blur(10px)", duration: 0.4 }, "+=0.3");
+        
+        // Word 2
+        tl.to('#word2', { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.2")
+          .to('#word2', { opacity: 0, scale: 1.1, filter: "blur(10px)", duration: 0.4 }, "+=0.3");
+
+        // Brand Name
+        tl.to('#word3', { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" }, "-=0.2")
+          .to('#word3', { opacity: 0, duration: 0.5 }, "+=0.5");
+
+        // B. DEVICE REVEAL (The "Hero" Shot)
+        // Device fades in and rotates slightly
+        tl.to('.device-rig', { 
+            opacity: 1, 
+            scale: 1, 
+            duration: 1.5, 
+            ease: "power2.out" 
+        }, "-=0.5");
+
+        // Lid Opens (Classic Apple Hinge movement)
+        tl.to('.macbook-lid', {
+            rotateX: 0,
+            duration: 2,
+            ease: "power2.inOut"
+        }, "-=1.0");
+
+        // C. WEBSITE INTERACTION (Auto-Scroll)
+        // We simulate user scrolling the site inside the frame
+        tl.to('#site-frame', {
+            duration: 4,
+            scrollTo: { y: 800 }, // Scrolls the iframe content
+            ease: "power1.inOut"
+        }, "-=0.5");
+
+        // D. CAMERA ZOOM (Into the screen)
+        // This is the transition to "Full Screen"
+        tl.to('.device-rig', {
+            scale: 3.5, // Zoom way in
+            rotateX: 0,
+            y: -100,
+            duration: 2.5,
+            ease: "expo.in"
+        }, "-=1.5");
+
+        // Fade out glare during zoom
+        tl.to('.glare', { opacity: 0, duration: 1 }, "-=2.5");
+
+        // E. END CARD
+        tl.to('.end-card', {
+            opacity: 1,
+            pointerEvents: "all",
+            duration: 1
+        });
+
+        // Loop functionality
+        // tl.repeat(-1).repeatDelay(2);
+
+    </script>
+</body>
+</html>
